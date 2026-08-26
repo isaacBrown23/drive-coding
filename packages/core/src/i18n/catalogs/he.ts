@@ -6,6 +6,12 @@ import type { Catalog } from "../keys.js"
  */
 export const he: Catalog = {
   // ─── connect ─── (slice 0)
+  // ─── home ─── (slice home-redesign)
+  "home.welcome": "ברוכה השבה",
+  "home.folders.title": "תיקיות",
+  "home.chats.title": "צ'אטים",
+  "home.chats.empty": "אין צ'אטים עדיין",
+  "home.model.label": "מודל",
   "connect.title": "Drive Coding",
   "connect.subtitle": "חבר ל-CLI agent",
   "connect.cli.label": "CLI",
@@ -193,6 +199,7 @@ export const he: Catalog = {
   "settings.theme.rose": "ורד",
   "settings.theme.slate": "צפחה",
   "settings.theme.daylight": "אור יום",
+  "settings.theme.sand": "חול",
   // ─── active-agents ─── (slice active-agents-widget)
   "connect.agents.title": "תהליכים פעילים",
   "connect.agents.empty": "אין תהליכים פעילים",
@@ -393,7 +400,8 @@ export const he: Catalog = {
   // ─── liveness (slice liveness C4) ───
   "session.reconnecting": "מנסה להתחבר…",
   "session.cloudflareBlocked": "החיבור נחסם. ייתכן ש-Cloudflare דורש אימות.",
-  "session.turnStalled": "לא הגיע כלום מהסוכן זמן רב. ייתכן שהוא עדיין עובד — וייתכן שעצר בלי לומר.",
+  "session.turnStalled":
+    "לא הגיע כלום מהסוכן זמן רב. ייתכן שהוא עדיין עובד — וייתכן שעצר בלי לומר.",
   "session.cloudflareRefresh": "רענון",
   "session.gone": "הסשן הזה איננו — פתח חדש.",
 }

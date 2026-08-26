@@ -10,6 +10,12 @@ import type { Catalog } from "../keys.js"
  */
 export const en: Catalog = {
   // ─── connect ─── (slice 0)
+  // ─── home ─── (slice home-redesign)
+  "home.welcome": "Welcome back",
+  "home.folders.title": "Folders",
+  "home.chats.title": "Chats",
+  "home.chats.empty": "No chats yet",
+  "home.model.label": "Model",
   "connect.title": "Drive Coding",
   "connect.subtitle": "Connect to a CLI agent",
   "connect.cli.label": "CLI",
@@ -198,6 +204,7 @@ export const en: Catalog = {
   "settings.theme.rose": "Rose",
   "settings.theme.slate": "Slate",
   "settings.theme.daylight": "Daylight",
+  "settings.theme.sand": "Sand",
   // ─── active-agents ─── (slice active-agents-widget)
   "connect.agents.title": "Active processes",
   "connect.agents.empty": "No active processes",
@@ -394,11 +401,13 @@ export const en: Catalog = {
   "settings.geminiTone.energetic": "Energetic",
   "settings.geminiTone.formal": "Formal",
   "settings.geminiTone.casual": "Casual",
-  "session.heldByOtherTransport": "This session is open elsewhere (other transport). Do not reconnect directly — take over.",
+  "session.heldByOtherTransport":
+    "This session is open elsewhere (other transport). Do not reconnect directly — take over.",
   // ─── liveness (slice liveness C4) ───
   "session.reconnecting": "Trying to reconnect…",
   "session.cloudflareBlocked": "Connection blocked. Cloudflare may require verification.",
-  "session.turnStalled": "No response from the agent for a while. It may still be working — or it may have stopped without saying so.",
+  "session.turnStalled":
+    "No response from the agent for a while. It may still be working — or it may have stopped without saying so.",
   "session.cloudflareRefresh": "Refresh",
   "session.gone": "This session is gone — open a new one.",
 }

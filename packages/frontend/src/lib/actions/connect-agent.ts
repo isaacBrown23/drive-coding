@@ -23,6 +23,8 @@ import type { Settings } from "$lib/view-models/settings.svelte"
 export async function connectAgent(params: {
   cliKind: string
   cwd: string
+  /** slice home-redesign: מודל שנבחר בצ'יפים בדף-הבית. undefined = ברירת-המחדל של ה-CLI. */
+  modelOverride?: string | null
   session: AgentSession
   settings: Settings
 }): Promise<void> {
@@ -47,6 +49,7 @@ export async function connectAgent(params: {
       cwd: params.cwd,
       cliKind: params.cliKind,
       systemPrompt: params.settings.getProjectPrompt(params.cwd),
+      modelOverride: params.modelOverride,
     })
   }
 

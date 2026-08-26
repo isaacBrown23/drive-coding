@@ -6,6 +6,11 @@
  *   POST /api/recordings      — מעלה ושומר אודיו
  *   GET  /api/fs/browse?path= — רשימת ספריות (מאובטח)
  *
+ * slice home-redesign:
+ *   GET /api/sessions-history — היסטוריית סשנים מהדיסק (sessions-registry.json).
+ *   זו **אינה** החזרה של השתיים שלמטה: אין spawn ואין ACP — רק קריאת קובץ שנכתב
+ *   בזמן יצירת הסשן/עדכון הכותרת. ר' app/sessions-registry.ts.
+ *
  * הוסר (fe-fetch-sessions):
  *   GET /api/projects/:cwdHash/sessions — סשנים עכשיו נמשכים בצד ה-FE דרך ACP WS
  *   GET /api/sessions                  — תצוגת איחוד הוסרה; ראה sessions-ws.ts ב-FE
@@ -18,6 +23,7 @@ import { join, relative, resolve } from "node:path"
 import type { Hono } from "hono"
 import type { ProjectsRegistry } from "../app/projects-registry.js"
 import type { RecordingsStore } from "../app/recordings-store.js"
+import type { SessionsRegistry } from "../app/sessions-registry.js"
 
 // ─── /api/projects ────────────────────────────────────────────────────────────
 
@@ -41,6 +47,31 @@ export function registerProjectsHttp(
     const cwd = typeof body.cwd === "string" ? body.cwd : ""
     if (!cwd) return c.json({ error: "cwd required" }, 400)
     await deps.projectsRegistry.removeCwd(cwd)
+    return c.body(null, 204)
+  })
+}
+
+// ─── /api/sessions-history ───────────────────────────────────────────────────
+// slice home-redesign: מזין את רשימת "צ'אטים" בסרגל-הצד של דף-הבית.
+
+export function registerSessionsHistoryHttp(
+  app: Hono,
+  deps: {
+    sessionsRegistry: SessionsRegistry
+  },
+): void {
+  // GET /api/sessions-history — ממוין updatedAt יורד (הרג'יסטרי כבר ממיין)
+  app.get("/api/sessions-history", async (c) => {
+    const sessions = await deps.sessionsRegistry.getSessions()
+    return c.json({ sessions })
+  })
+
+  // DELETE /api/sessions-history  { sessionId } → מסיר שורה מההיסטוריה
+  app.delete("/api/sessions-history", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { sessionId?: unknown }
+    const sessionId = typeof body.sessionId === "string" ? body.sessionId : ""
+    if (!sessionId) return c.json({ error: "sessionId required" }, 400)
+    await deps.sessionsRegistry.removeSession(sessionId)
     return c.body(null, 204)
   })
 }

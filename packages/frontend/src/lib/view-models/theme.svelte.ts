@@ -6,16 +6,32 @@
  */
 
 export type Palette =
-  | "ember" | "forest" | "plum" | "teal"
-  | "midnight" | "rose" | "slate" | "daylight"
+  | "ember"
+  | "forest"
+  | "plum"
+  | "teal"
+  | "midnight"
+  | "rose"
+  | "slate"
+  | "daylight"
+  | "sand"
 
 export const PALETTES: readonly Palette[] = [
-  "ember", "forest", "plum", "teal",
-  "midnight", "rose", "slate", "daylight",
+  "ember",
+  "forest",
+  "plum",
+  "teal",
+  "midnight",
+  "rose",
+  "slate",
+  "daylight",
+  "sand",
 ]
 
 const STORAGE_KEY = "drive-coding.palette"
-const DEFAULT_PALETTE: Palette = "ember"
+// slice home-redesign: sand היא ברירת-המחדל - המוקאפ של אמה הוא המראה המיועד
+// של דף-הבית, ולכן פתיחה ראשונה חייבת להיראות כך בלי לגעת בהגדרות.
+const DEFAULT_PALETTE: Palette = "sand"
 
 export class ThemeVM {
   palette = $state<Palette>(DEFAULT_PALETTE)
@@ -40,10 +56,16 @@ export class ThemeVM {
     try {
       const v = localStorage.getItem(STORAGE_KEY)
       return PALETTES.includes(v as Palette) ? (v as Palette) : undefined
-    } catch { return undefined }
+    } catch {
+      return undefined
+    }
   }
 
   #persist(p: Palette): void {
-    try { localStorage.setItem(STORAGE_KEY, p) } catch { /* ignore */ }
+    try {
+      localStorage.setItem(STORAGE_KEY, p)
+    } catch {
+      /* ignore */
+    }
   }
 }

@@ -16,21 +16,27 @@ import { detectAvailableClis } from "@drive-coding/core/cli-availability"
 import { getBinaryCache, getCliSpec, getEffectiveCliKinds } from "@drive-coding/provider/config"
 import type { Hono } from "hono"
 
+/**
+ * computeCliAvailability — אותו חישוב שה-endpoint מחזיר, כפונקציה.
+ * חולץ (slice home-redesign) כדי שה-ModelProber ידע אילו CLIs מותקנים בלי
+ * לשכפל את מיזוג ה-specs ואת סדר-העדיפויות של ה-overrides.
+ */
+export function computeCliAvailability(): ReturnType<typeof detectAvailableClis> {
+  const mergedSpecs: Record<string, CliSpec> = {}
+  const overrideKinds: string[] = []
+
+  for (const kind of getEffectiveCliKinds(process.env)) {
+    const spec = getCliSpec(kind, process.env)
+    if (spec === undefined) continue
+    const base = CLI_SPECS[kind as CliKind]
+    if (base === undefined || spec.bin !== base.bin) overrideKinds.push(kind)
+    mergedSpecs[kind] = spec
+  }
+
+  return detectAvailableClis(mergedSpecs, process.env, overrideKinds, getBinaryCache())
+}
+
 export function registerCliAvailabilityHttp(app: Hono): void {
   // GET /api/cli-availability — { available: string[], details: Record<string, ...> }
-  app.get("/api/cli-availability", (c) => {
-    const mergedSpecs: Record<string, CliSpec> = {}
-    const overrideKinds: string[] = []
-
-    for (const kind of getEffectiveCliKinds(process.env)) {
-      const spec = getCliSpec(kind, process.env)
-      if (spec === undefined) continue
-      const base = CLI_SPECS[kind as CliKind]
-      if (base === undefined || spec.bin !== base.bin) overrideKinds.push(kind)
-      mergedSpecs[kind] = spec
-    }
-
-    const result = detectAvailableClis(mergedSpecs, process.env, overrideKinds, getBinaryCache())
-    return c.json(result)
-  })
+  app.get("/api/cli-availability", (c) => c.json(computeCliAvailability()))
 }

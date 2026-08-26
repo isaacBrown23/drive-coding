@@ -1,7 +1,7 @@
 import "./log-setup.js" // חייב להיות ראשון — מאתחל לוגר לפני כל יבוא אחר
 import { createServer as httpsCreateServer } from "node:https"
-import { createLogger } from "@drive-coding/core/log"
 import type { ServerMessage } from "@drive-coding/core"
+import { createLogger } from "@drive-coding/core/log"
 import { onConfigChange, stopWatching } from "@drive-coding/provider/config"
 import { type ServerType, serve } from "@hono/node-server"
 import { serveStatic } from "@hono/node-server/serve-static"
@@ -50,29 +50,35 @@ process.on("unhandledRejection", (reason) => {
   process.exit(1)
 })
 
+import type { BridgeKind } from "@drive-coding/core"
 import { cors } from "hono/cors"
 import { createConnectionRegistry } from "./acp/connection-registry.js"
 import { createInMemoryAgentRegistry } from "./agents/registry.js"
-import type { BridgeKind } from "@drive-coding/core"
 import { createAgentOrchestrator } from "./app/agent-orchestrator.js"
+import { createModelProber } from "./app/model-prober.js"
 import { createProjectsRegistry } from "./app/projects-registry.js"
 import { createRecordingsStore } from "./app/recordings-store.js"
+import { createSessionsRegistry } from "./app/sessions-registry.js"
 import { parseCorsOrigins } from "./delivery/cors-config.js"
+import { createEvictionController } from "./delivery/eviction-controller.js"
 import { registerHttp } from "./delivery/http.js"
 import { registerAgentsHttp } from "./delivery/http-agents.js"
-import { registerCliAvailabilityHttp } from "./delivery/http-cli-availability.js"
+import {
+  computeCliAvailability,
+  registerCliAvailabilityHttp,
+} from "./delivery/http-cli-availability.js"
 import { registerCliLogoHttp } from "./delivery/http-cli-logo.js"
-import { registerHealthHttp } from "./delivery/http-health.js"
+import { registerCliModelsHttp } from "./delivery/http-cli-models.js"
 import { registerClientLogHttp } from "./delivery/http-client-log.js"
+import { registerHealthHttp } from "./delivery/http-health.js"
 import {
   registerFsBrowseHttp,
   registerProjectsHttp,
   registerRecordingsHttp,
   registerRecordingsPostHttp,
+  registerSessionsHistoryHttp,
 } from "./delivery/http-history.js"
-import { registerHttpOptions } from "./delivery/http-options.js"
-import { createAndRegisterSessionHostHttp } from "./session-host/http/index.js"
-import { createEvictionController } from "./delivery/eviction-controller.js"
+import { getHomeDir, registerHttpOptions } from "./delivery/http-options.js"
 import { registerProxyHttp } from "./delivery/http-proxy.js"
 import { registerReloadConfigHttp } from "./delivery/http-reload-config.js"
 import { registerTtsCapabilitiesHttp } from "./delivery/http-tts-capabilities.js"
@@ -83,6 +89,7 @@ import { createWireRecorder } from "./delivery/wire-recorder.js"
 import { createAgentWsHandler } from "./delivery/ws-agent.js"
 import { createEchoWsHandler } from "./delivery/ws-echo.js"
 import { ensureStateSubdir } from "./paths.js"
+import { createAndRegisterSessionHostHttp } from "./session-host/http/index.js"
 import { createUsageStore } from "./usage/usage-store.js"
 
 const app = new Hono()
@@ -112,7 +119,17 @@ const wireRecorder = createWireRecorder({
 // wireRecorder מוזרם ל-registry (server יוצר, registry מחבר ל-conn.onFrame פר-agent).
 const connectionRegistry = createConnectionRegistry({ wireRecorder })
 const projectsRegistry = createProjectsRegistry(ensureStateSubdir("cache"))
+// slice home-redesign: היסטוריית סשנים לרשימת "צ'אטים" בדף-הבית.
+const sessionsRegistry = createSessionsRegistry(ensureStateSubdir("cache"))
 const recordingsStore = createRecordingsStore(ensureStateSubdir("recordings"))
+// slice home-redesign: גילוי-מודלים ברקע. probeCwd = homeDir (קיים תמיד);
+// getInstalledClis נקרא בכל סבב, כך ש-reload-config משפיע בלי אתחול מחדש.
+const modelProber = createModelProber({
+  connectionRegistry,
+  cacheDir: ensureStateSubdir("cache"),
+  probeCwd: getHomeDir(),
+  getInstalledClis: () => computeCliAvailability().available,
+})
 
 // slice ownership-handoff C4: eviction controller — shared between ws-agent (fills)
 // and agentSessionRegistry (calls evictAndWait for HTTP→WS takeover).
@@ -143,6 +160,8 @@ const agentSessionRegistry = createAndRegisterSessionHostHttp(app, connectionReg
     acpSessionIdCache.set(agentId, sessionId)
     await projectsRegistry.recordCwd(agent.cwd, agent.cliKind as BridgeKind)
     await projectsRegistry.recordSession(agent.cwd, sessionId)
+    // slice home-redesign: אותו רגע, גם להיסטוריה שעל הדיסק (נתיב remote/SessionHost).
+    await sessionsRegistry.recordSession(sessionId, agent.cwd, agent.cliKind as BridgeKind)
   },
   evictionController,
   // slice ownership-handoff C4: warm reattach — sync cache of agentId→acpSessionId
@@ -170,11 +189,14 @@ registerAgentsHttp(app, {
   registry,
   orchestrator,
   projectsRegistry,
+  sessionsRegistry,
   bridgeManager: connectionRegistry,
 })
 // Slice be-diag-harness: endpoint אבחון עשיר (eventLoop histogram + memory + agents)
 registerHealthHttp(app, { registry, connectionRegistry })
 registerProjectsHttp(app, { projectsRegistry })
+registerSessionsHistoryHttp(app, { sessionsRegistry })
+registerCliModelsHttp(app, { modelProber })
 registerRecordingsHttp(app, { recordingsStore })
 registerRecordingsPostHttp(app, { recordingsStore })
 registerFsBrowseHttp(app)
@@ -361,6 +383,15 @@ httpServer.on("upgrade", (req, socket, head) => {
 
 log.info({ hostname, port }, "listening")
 
+// slice home-redesign: גילוי-מודלים ברקע. מופעל אחרי ה-listen כדי שהסבב הראשון
+// לא ידחה את פתיחת הפורט. DC_MODEL_PROBE=0 מכבה - probe הוא spawn אמיתי של כל
+// CLI מותקן לפי טיימר, ולא כל סביבה תרצה את זה (מכסה / אימות / npx auto-update).
+if (process.env.DC_MODEL_PROBE !== "0") {
+  modelProber.start()
+} else {
+  log.info({}, "model prober disabled (DC_MODEL_PROBE=0)")
+}
+
 // ─── Graceful shutdown ────────────────────────────────────────────────────────
 // SIGINT (Ctrl+C) / SIGTERM — סגור חיבורים, הרוג ילדים, צא בצורה מסודרת.
 // force-timeout: אם הכיבוי תקוע (hang) — הכרח יציאה אחרי 8s.
@@ -376,6 +407,7 @@ async function gracefulShutdown(sig: string): Promise<void> {
   }, 8000)
   force.unref()
   try {
+    modelProber.stop()
     await Promise.allSettled(connectionRegistry.list().map((id) => connectionRegistry.close(id)))
     stopWatching()
     echoWss.close()

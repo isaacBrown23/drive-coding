@@ -4,6 +4,7 @@ import { type } from "arktype"
 import type { Hono } from "hono"
 import type { AgentOrchestrator } from "../app/agent-orchestrator"
 import type { ProjectsRegistry } from "../app/projects-registry"
+import type { SessionsRegistry } from "../app/sessions-registry.js"
 // slice liveness C2: short response cache + no-store on GET /api/agents.
 import { httpCacheGet, httpCacheSet } from "./http-cache.js"
 
@@ -26,6 +27,8 @@ export function registerAgentsHttp(
     registry: AgentRegistry
     orchestrator: AgentOrchestrator
     projectsRegistry?: ProjectsRegistry
+    // slice home-redesign: אופציונלי באותה רוח — call-sites בטסטים לא מעבירים אותו.
+    sessionsRegistry?: SessionsRegistry
     // אופציונלי בכוונה — call-sites קיימים בטסט לא מעבירים אותו (slice active-agents)
     // pid: number | null — in-process connections (claude) have no child process (CUT-3b-iii-2).
     bridgeManager?: {
@@ -181,6 +184,13 @@ export function registerAgentsHttp(
       await deps.projectsRegistry.recordSession(agent.cwd, sessionId)
     }
 
+    // slice home-redesign: היסטוריית סשנים לסרגל-הצד של דף-הבית (כתיבה בלבד, אפס spawn).
+    await deps.sessionsRegistry?.recordSession(
+      sessionId,
+      agent.cwd,
+      agent.cliKind as import("@drive-coding/core").BridgeKind,
+    )
+
     return c.json({ ok: true })
   })
 
@@ -216,6 +226,11 @@ export function registerAgentsHttp(
     // title: null = clear מכוון (הסכמה מתירה); string = set.
     if (parsed.title !== undefined) {
       await deps.registry.update(id, { title: parsed.title })
+      // slice home-redesign: אותה כותרת נשמרת גם בהיסטוריה שעל הדיסק.
+      // null = ניקוי מכוון → מחרוזת ריקה, כמו SessionInfo.title.
+      if (agent.acpSessionId) {
+        await deps.sessionsRegistry?.recordTitle(agent.acpSessionId, parsed.title ?? "")
+      }
     }
     return c.json({ ok: true })
   })

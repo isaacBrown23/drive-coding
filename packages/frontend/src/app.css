@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* slice home-redesign: Inter מתארח-עצמית (@fontsource), לא Google Fonts -
+   ה-UI כבר מושך onnxruntime מ-CDN וזה שובר את סיפור ה-offline; לא מוסיפים עוד אחד.
+   משקל 400 בלבד - זה כל מה שהמוקאפ משתמש בו. */
+@import "@fontsource/inter/400.css";
 @import "katex/dist/katex.min.css";
 
 /* ──────────────────────────────────────────────────────────────────
@@ -9,7 +13,9 @@
   :root {
     color-scheme: dark;
     --radius: 14px;
-    --font: "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    /* Inter ללטינית (מטריקות המוקאפ), Heebo לעברית - נפילה-לאחור היא פר-תו,
+       ולכן טקסט עברי לא מושפע מכך ש-Inter חסר כיסוי עברי. */
+    --font: "Inter", "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     /* alias -- מחרוזת --muted בשימוש ב-3 מקומות (ChatInput, ChatBubbles, +page.svelte)
        --fg-muted מוגדר תחת כל [data-palette]; נפתר בזמן-שימוש = תקין. */
@@ -17,209 +23,322 @@
 
     /* צל ה-mic-card — ברירת מחדל לפלטות הכהות (שחור-על-כהה = בלתי נראה).
        daylight דורסת בערך רך, אחרת הצל השחור נחשף כפס "חתוך" על רקע בהיר. */
-    --card-shadow: 0 -10px 30px rgba(0,0,0,.28);
+    --card-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
+
+    /* ── slice home-redesign ──
+       טוקנים של דף-הבית. ברירת-המחדל נגזרת מה-accent של כל פלטה כדי שכל פלטה
+       תפתור אותם; sand דורסת בערכים המדויקים מה-export של המוקאפ (html.html). */
+    --home-heading: var(--accent);
+    --home-frame-border: var(--accent);
+    --home-frame-fill: var(--bg-card);
+    --home-chip-border: var(--accent);
+    --home-chip-fill: var(--accent-soft);
+    --home-section: var(--fg-dim);
+    --home-sidebar: var(--bg-elev);
+    --btn-send: var(--accent);
   }
 
   /* ── 1. EMBER — חם, אנושי, נחושת/טרקוטה ───────────────────────── */
   [data-palette="ember"] {
-    --bg:          #16130f;
-    --bg-elev:     #211c16;
-    --bg-card:     #2a231b;
-    --fg:          #f0e9e1;
-    --fg-dim:      #b3a596;
-    --fg-muted:    #7d7064;
-    --border:      rgba(255,240,225,0.08);
-    --border-str:  rgba(255,240,225,0.16);
-    --accent:      #e8845c;
-    --accent-hi:   #f29b78;
-    --accent-soft: rgba(232,132,92,0.15);
+    --bg: #16130f;
+    --bg-elev: #211c16;
+    --bg-card: #2a231b;
+    --fg: #f0e9e1;
+    --fg-dim: #b3a596;
+    --fg-muted: #7d7064;
+    --border: rgba(255, 240, 225, 0.08);
+    --border-str: rgba(255, 240, 225, 0.16);
+    --accent: #e8845c;
+    --accent-hi: #f29b78;
+    --accent-soft: rgba(232, 132, 92, 0.15);
     --bubble-user: #2f2419;
-    --bubble-agent:#241d2a;
-    --recording:   #ff5a5a;
-    --thinking:    #c98bff;
-    --speaking:    #f0b65c;
+    --bubble-agent: #241d2a;
+    --recording: #ff5a5a;
+    --thinking: #c98bff;
+    --speaking: #f0b65c;
     /* syntax highlight tokens (github-dark inspired, warmed for ember) */
-    --hl-keyword:  #f69d50;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #7d8e80;
-    --hl-number:   #79c0ff;
-    --hl-func:     #d2a679;
-    --hl-type:     #f0b864;
-    --hl-attr:     #7ec8e3;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #f69d50;
+    --hl-string: #a5d6a7;
+    --hl-comment: #7d8e80;
+    --hl-number: #79c0ff;
+    --hl-func: #d2a679;
+    --hl-type: #f0b864;
+    --hl-attr: #7ec8e3;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 2. FOREST — רגוע, טבעי, sage ──────────────────────────────── */
   [data-palette="forest"] {
-    --bg:          #0f1410;
-    --bg-elev:     #18201a;
-    --bg-card:     #1f2a21;
-    --fg:          #e6ede7;
-    --fg-dim:      #9fb0a3;
-    --fg-muted:    #6c7d70;
-    --border:      rgba(220,255,230,0.08);
-    --border-str:  rgba(220,255,230,0.16);
-    --accent:      #7fb685;
-    --accent-hi:   #9bcfa0;
-    --accent-soft: rgba(127,182,133,0.15);
+    --bg: #0f1410;
+    --bg-elev: #18201a;
+    --bg-card: #1f2a21;
+    --fg: #e6ede7;
+    --fg-dim: #9fb0a3;
+    --fg-muted: #6c7d70;
+    --border: rgba(220, 255, 230, 0.08);
+    --border-str: rgba(220, 255, 230, 0.16);
+    --accent: #7fb685;
+    --accent-hi: #9bcfa0;
+    --accent-soft: rgba(127, 182, 133, 0.15);
     --bubble-user: #1d2a20;
-    --bubble-agent:#19241e;
-    --recording:   #ef6b6b;
-    --thinking:    #d9b36b;
-    --speaking:    #a8d5a2;
+    --bubble-agent: #19241e;
+    --recording: #ef6b6b;
+    --thinking: #d9b36b;
+    --speaking: #a8d5a2;
     /* syntax highlight tokens (github-dark inspired, greened for forest) */
-    --hl-keyword:  #79c0ff;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #6a7d6b;
-    --hl-number:   #f0b864;
-    --hl-func:     #d2fb9a;
-    --hl-type:     #7ee787;
-    --hl-attr:     #7ec8e3;
-    --hl-tag:      #9bcfa0;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #79c0ff;
+    --hl-string: #a5d6a7;
+    --hl-comment: #6a7d6b;
+    --hl-number: #f0b864;
+    --hl-func: #d2fb9a;
+    --hl-type: #7ee787;
+    --hl-attr: #7ec8e3;
+    --hl-tag: #9bcfa0;
+    --hl-meta: #8b949e;
   }
 
   /* ── 3. PLUM — ייחודי, יוקרתי, לבנדר/סגול ──────────────────────── */
   [data-palette="plum"] {
-    --bg:          #141019;
-    --bg-elev:     #1d1726;
-    --bg-card:     #261d31;
-    --fg:          #ece6f2;
-    --fg-dim:      #a99fb6;
-    --fg-muted:    #756b82;
-    --border:      rgba(235,225,255,0.08);
-    --border-str:  rgba(235,225,255,0.16);
-    --accent:      #b794f6;
-    --accent-hi:   #c9aefc;
-    --accent-soft: rgba(183,148,246,0.16);
+    --bg: #141019;
+    --bg-elev: #1d1726;
+    --bg-card: #261d31;
+    --fg: #ece6f2;
+    --fg-dim: #a99fb6;
+    --fg-muted: #756b82;
+    --border: rgba(235, 225, 255, 0.08);
+    --border-str: rgba(235, 225, 255, 0.16);
+    --accent: #b794f6;
+    --accent-hi: #c9aefc;
+    --accent-soft: rgba(183, 148, 246, 0.16);
     --bubble-user: #2a2138;
-    --bubble-agent:#211b2e;
-    --recording:   #ff5d8f;
-    --thinking:    #a78bfa;
-    --speaking:    #7fe0c8;
+    --bubble-agent: #211b2e;
+    --recording: #ff5d8f;
+    --thinking: #a78bfa;
+    --speaking: #7fe0c8;
     /* syntax highlight tokens (github-dark inspired, purpled for plum) */
-    --hl-keyword:  #c9aefc;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #7d6e8e;
-    --hl-number:   #79c0ff;
-    --hl-func:     #e6c9ff;
-    --hl-type:     #f0b864;
-    --hl-attr:     #7ec8e3;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #c9aefc;
+    --hl-string: #a5d6a7;
+    --hl-comment: #7d6e8e;
+    --hl-number: #79c0ff;
+    --hl-func: #e6c9ff;
+    --hl-type: #f0b864;
+    --hl-attr: #7ec8e3;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 4. TEAL — מודרני-טק, טורקיז ───────────────────────────────── */
   [data-palette="teal"] {
-    --bg:          #0e1416;
-    --bg-elev:     #16201f;
-    --bg-card:     #1c2a29;
-    --fg:          #e3edeb;
-    --fg-dim:      #97aeac;
-    --fg-muted:    #647d7a;
-    --border:      rgba(220,255,250,0.08);
-    --border-str:  rgba(220,255,250,0.16);
-    --accent:      #2dd4bf;
-    --accent-hi:   #5eead4;
-    --accent-soft: rgba(45,212,191,0.15);
+    --bg: #0e1416;
+    --bg-elev: #16201f;
+    --bg-card: #1c2a29;
+    --fg: #e3edeb;
+    --fg-dim: #97aeac;
+    --fg-muted: #647d7a;
+    --border: rgba(220, 255, 250, 0.08);
+    --border-str: rgba(220, 255, 250, 0.16);
+    --accent: #2dd4bf;
+    --accent-hi: #5eead4;
+    --accent-soft: rgba(45, 212, 191, 0.15);
     --bubble-user: #173330;
-    --bubble-agent:#152624;
-    --recording:   #ff5a5a;
-    --thinking:    #c98bff;
-    --speaking:    #5eead4;
+    --bubble-agent: #152624;
+    --recording: #ff5a5a;
+    --thinking: #c98bff;
+    --speaking: #5eead4;
     /* syntax highlight tokens (github-dark inspired, tealed) */
-    --hl-keyword:  #5eead4;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #5a7d7a;
-    --hl-number:   #79c0ff;
-    --hl-func:     #d2fb9a;
-    --hl-type:     #f0b864;
-    --hl-attr:     #2dd4bf;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #5eead4;
+    --hl-string: #a5d6a7;
+    --hl-comment: #5a7d7a;
+    --hl-number: #79c0ff;
+    --hl-func: #d2fb9a;
+    --hl-type: #f0b864;
+    --hl-attr: #2dd4bf;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 5. MIDNIGHT — כחול-דֶּב, עמוק ──────────────────────────────── */
   [data-palette="midnight"] {
-    --bg:#0e1118; --bg-elev:#161b26; --bg-card:#1d2433;
-    --fg:#e4e9f2; --fg-dim:#9aa6bf; --fg-muted:#65718a;
-    --border:rgba(225,235,255,0.08); --border-str:rgba(225,235,255,0.16);
-    --accent:#6b8afd; --accent-hi:#8aa3ff; --accent-soft:rgba(107,138,253,0.15);
-    --bubble-user:#1b2440; --bubble-agent:#181f33;
-    --recording:#ff5a5a; --thinking:#c98bff; --speaking:#5eead4;
+    --bg: #0e1118;
+    --bg-elev: #161b26;
+    --bg-card: #1d2433;
+    --fg: #e4e9f2;
+    --fg-dim: #9aa6bf;
+    --fg-muted: #65718a;
+    --border: rgba(225, 235, 255, 0.08);
+    --border-str: rgba(225, 235, 255, 0.16);
+    --accent: #6b8afd;
+    --accent-hi: #8aa3ff;
+    --accent-soft: rgba(107, 138, 253, 0.15);
+    --bubble-user: #1b2440;
+    --bubble-agent: #181f33;
+    --recording: #ff5a5a;
+    --thinking: #c98bff;
+    --speaking: #5eead4;
     /* syntax highlight tokens (github-dark — best match for midnight blue) */
-    --hl-keyword:  #ff7b72;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #5d6d87;
-    --hl-number:   #79c0ff;
-    --hl-func:     #d2a8ff;
-    --hl-type:     #ffa657;
-    --hl-attr:     #79c0ff;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #ff7b72;
+    --hl-string: #a5d6a7;
+    --hl-comment: #5d6d87;
+    --hl-number: #79c0ff;
+    --hl-func: #d2a8ff;
+    --hl-type: #ffa657;
+    --hl-attr: #79c0ff;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 6. ROSE — ורוד-בלאש ───────────────────────────────────────── */
   [data-palette="rose"] {
-    --bg:#171015; --bg-elev:#221820; --bg-card:#2c1f29;
-    --fg:#f3e7ee; --fg-dim:#c0a6b3; --fg-muted:#856b78;
-    --border:rgba(255,225,240,0.08); --border-str:rgba(255,225,240,0.16);
-    --accent:#f472b6; --accent-hi:#fb8fc8; --accent-soft:rgba(244,114,182,0.15);
-    --bubble-user:#2e1f2a; --bubble-agent:#261a2a;
-    --recording:#ff5a5a; --thinking:#c98bff; --speaking:#f9a8d4;
+    --bg: #171015;
+    --bg-elev: #221820;
+    --bg-card: #2c1f29;
+    --fg: #f3e7ee;
+    --fg-dim: #c0a6b3;
+    --fg-muted: #856b78;
+    --border: rgba(255, 225, 240, 0.08);
+    --border-str: rgba(255, 225, 240, 0.16);
+    --accent: #f472b6;
+    --accent-hi: #fb8fc8;
+    --accent-soft: rgba(244, 114, 182, 0.15);
+    --bubble-user: #2e1f2a;
+    --bubble-agent: #261a2a;
+    --recording: #ff5a5a;
+    --thinking: #c98bff;
+    --speaking: #f9a8d4;
     /* syntax highlight tokens (github-dark inspired, rosened) */
-    --hl-keyword:  #fb8fc8;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #8b6072;
-    --hl-number:   #79c0ff;
-    --hl-func:     #f9c8e0;
-    --hl-type:     #ffa657;
-    --hl-attr:     #7ec8e3;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #fb8fc8;
+    --hl-string: #a5d6a7;
+    --hl-comment: #8b6072;
+    --hl-number: #79c0ff;
+    --hl-func: #f9c8e0;
+    --hl-type: #ffa657;
+    --hl-attr: #7ec8e3;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 7. SLATE — אפור-מינימלי ────────────────────────────────────── */
   [data-palette="slate"] {
-    --bg:#101216; --bg-elev:#181b21; --bg-card:#20242c;
-    --fg:#e6e9ee; --fg-dim:#a2a9b5; --fg-muted:#6b7280;
-    --border:rgba(235,240,250,0.08); --border-str:rgba(235,240,250,0.16);
-    --accent:#8aa0bd; --accent-hi:#a6b8d1; --accent-soft:rgba(138,160,189,0.15);
-    --bubble-user:#232830; --bubble-agent:#1c2028;
-    --recording:#ef6b6b; --thinking:#b0b8c4; --speaking:#8aa0bd;
+    --bg: #101216;
+    --bg-elev: #181b21;
+    --bg-card: #20242c;
+    --fg: #e6e9ee;
+    --fg-dim: #a2a9b5;
+    --fg-muted: #6b7280;
+    --border: rgba(235, 240, 250, 0.08);
+    --border-str: rgba(235, 240, 250, 0.16);
+    --accent: #8aa0bd;
+    --accent-hi: #a6b8d1;
+    --accent-soft: rgba(138, 160, 189, 0.15);
+    --bubble-user: #232830;
+    --bubble-agent: #1c2028;
+    --recording: #ef6b6b;
+    --thinking: #b0b8c4;
+    --speaking: #8aa0bd;
     /* syntax highlight tokens (github-dark — neutral fits slate perfectly) */
-    --hl-keyword:  #ff7b72;
-    --hl-string:   #a5d6a7;
-    --hl-comment:  #6b7280;
-    --hl-number:   #79c0ff;
-    --hl-func:     #d2a8ff;
-    --hl-type:     #ffa657;
-    --hl-attr:     #79c0ff;
-    --hl-tag:      #7ee787;
-    --hl-meta:     #8b949e;
+    --hl-keyword: #ff7b72;
+    --hl-string: #a5d6a7;
+    --hl-comment: #6b7280;
+    --hl-number: #79c0ff;
+    --hl-func: #d2a8ff;
+    --hl-type: #ffa657;
+    --hl-attr: #79c0ff;
+    --hl-tag: #7ee787;
+    --hl-meta: #8b949e;
   }
 
   /* ── 8. DAYLIGHT — ערכה בהירה ───────────────────────────────────── */
   [data-palette="daylight"] {
     color-scheme: light;
-    --bg:#f6f4f0; --bg-elev:#fbfaf7; --bg-card:#ffffff;
-    --fg:#1f1b16; --fg-dim:#5b554c; --fg-muted:#8a8276;
-    --border:rgba(20,15,10,0.10); --border-str:rgba(20,15,10,0.18);
-    --accent:#d2693f; --accent-hi:#b9572f; --accent-soft:rgba(210,105,63,0.14);
-    --bubble-user:#efe7dd; --bubble-agent:#f1ece6;
-    --recording:#e0453f; --thinking:#8b5cf6; --speaking:#c2772e;
-    --card-shadow: 0 -6px 24px rgba(40,28,15,.10);
+    --bg: #f6f4f0;
+    --bg-elev: #fbfaf7;
+    --bg-card: #ffffff;
+    --fg: #1f1b16;
+    --fg-dim: #5b554c;
+    --fg-muted: #8a8276;
+    --border: rgba(20, 15, 10, 0.1);
+    --border-str: rgba(20, 15, 10, 0.18);
+    --accent: #d2693f;
+    --accent-hi: #b9572f;
+    --accent-soft: rgba(210, 105, 63, 0.14);
+    --bubble-user: #efe7dd;
+    --bubble-agent: #f1ece6;
+    --recording: #e0453f;
+    --thinking: #8b5cf6;
+    --speaking: #c2772e;
+    --card-shadow: 0 -6px 24px rgba(40, 28, 15, 0.1);
     /* syntax highlight tokens (github-light — readable on light backgrounds) */
-    --hl-keyword:  #cf222e;
-    --hl-string:   #116329;
-    --hl-comment:  #6e7781;
-    --hl-number:   #0550ae;
-    --hl-func:     #8250df;
-    --hl-type:     #953800;
-    --hl-attr:     #0550ae;
-    --hl-tag:      #116329;
-    --hl-meta:     #6e7781;
+    --hl-keyword: #cf222e;
+    --hl-string: #116329;
+    --hl-comment: #6e7781;
+    --hl-number: #0550ae;
+    --hl-func: #8250df;
+    --hl-type: #953800;
+    --hl-attr: #0550ae;
+    --hl-tag: #116329;
+    --hl-meta: #6e7781;
+  }
+
+  /* ── 9. SAND — חול חם, מרווה וטורקיז ─────────────────────────────
+     מקור: welcome-emma.png (המוקאפ של אמה). הצבעים נדגמו מה-PNG, לא הוערכו. */
+  [data-palette="sand"] {
+    color-scheme: light;
+    --bg: #e3d2bd;
+    --bg-elev: #d1c1c2;
+    --bg-card: #c2cec2;
+    --fg: #2a2118;
+    --fg-dim: #5f5346;
+    --fg-muted: #8b7f70;
+    --border: rgba(40, 28, 16, 0.12);
+    --border-str: rgba(40, 28, 16, 0.22);
+    --accent: #5aa9b0;
+    --accent-hi: #4b979e;
+    --accent-soft: rgba(90, 169, 176, 0.16);
+    --bubble-user: #efe0cc;
+    --bubble-agent: #d9e2d6;
+    --recording: #d4453f;
+    --thinking: #7d5fbf;
+    --speaking: #c2772e;
+    --card-shadow: 0 -6px 24px rgba(60, 40, 20, 0.12);
+
+    /* ── ערכים מדויקים מה-export (html.html), לא דגימה מה-PNG ──
+       הכותרת: ה-export שיטח גרדיאנט לעצירה הראשונה שלו, ואמה בחרה במפורש
+       בערך המשוטח (#4DB9C7 = 0% של גרדיאנט המסגרת). */
+    --home-heading: #4db9c7;
+    --home-frame-border: #4db9c7;
+    /* מילוי הקומפוזר: שכבת-גרדיאנט ב-27% מעל תכלת ב-25%. שתי השכבות, לא אחת. */
+    --home-frame-fill:
+      linear-gradient(
+        311deg,
+        rgba(76, 185, 199, 0.27) 0%,
+        rgba(59, 180, 198, 0.27) 19%,
+        rgba(58, 128, 94, 0.27) 39%,
+        rgba(241, 137, 112, 0.27) 57%,
+        rgba(226, 113, 83, 0.27) 75%,
+        rgba(146, 100, 100, 0.27) 100%
+      ),
+      linear-gradient(rgba(97, 195, 207, 0.25), rgba(97, 195, 207, 0.25));
+    --home-chip-border: #63c3d1;
+    --home-chip-fill: rgba(97, 195, 207, 0.25);
+    --home-section: #7a75a3;
+    /* הסרגל הוא לוונדר שקוף מעל החול, לא צבע אטום. הערך האטום (#d2c1c2)
+       הוא רק תוצאת-ההרכבה - שמירה על השקיפות משאירה את העומק של המוקאפ. */
+    --home-sidebar: rgba(181, 165, 203, 0.37);
+    /* כפתור השליחה: #B5A5CB. דגימת ה-PNG הקודמת (#403553) תפסה את קו האייקון,
+       לא את מילוי הכפתור. */
+    --btn-send: #b5a5cb;
+
+    /* syntax highlight tokens (github-light — קריא על רקע בהיר) */
+    --hl-keyword: #cf222e;
+    --hl-string: #116329;
+    --hl-comment: #6e7781;
+    --hl-number: #0550ae;
+    --hl-func: #8250df;
+    --hl-type: #953800;
+    --hl-attr: #0550ae;
+    --hl-tag: #116329;
+    --hl-meta: #6e7781;
   }
 }
 
@@ -238,7 +357,11 @@
 }
 
 @layer base {
-  html, body { height: 100dvh; overflow: hidden; }
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
   body {
     background: var(--bg);
     color: var(--fg);
@@ -247,10 +370,24 @@
   }
 
   /* global form element resets (מ-app.css הישן — parallel-safe) */
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  button, input, select, textarea { font-family: inherit; font-size: 1rem; }
-  button { cursor: pointer; }
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  button {
+    cursor: pointer;
+  }
 
   /* select styling (global — נדרש ל-SessionPicker, VoicePicker) */
   select {
@@ -266,72 +403,147 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 2px rgba(79, 140, 255, 0.2);
   }
-  select option { background: var(--bg-elev); color: var(--fg); }
+  select option {
+    background: var(--bg-elev);
+    color: var(--fg);
+  }
 
   .chat-scroll {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
-    transition: scrollbar-color .3s;
+    transition: scrollbar-color 0.3s;
   }
-  .chat-scroll:hover { scrollbar-color: var(--border-str) transparent; }
-  .chat-scroll::-webkit-scrollbar { width: 10px; }
-  .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+  .chat-scroll:hover {
+    scrollbar-color: var(--border-str) transparent;
+  }
+  .chat-scroll::-webkit-scrollbar {
+    width: 10px;
+  }
+  .chat-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
   .chat-scroll::-webkit-scrollbar-thumb {
     background: transparent;
     border-radius: 999px;
     border: 3px solid transparent;
     background-clip: padding-box;
-    transition: background .3s;
+    transition: background 0.3s;
   }
-  .chat-scroll:hover::-webkit-scrollbar-thumb { background: var(--border-str); background-clip: padding-box; }
-  .chat-scroll::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); background-clip: padding-box; }
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-thumb { background: var(--border-str); border-radius: 4px; }
+  .chat-scroll:hover::-webkit-scrollbar-thumb {
+    background: var(--border-str);
+    background-clip: padding-box;
+  }
+  .chat-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--fg-muted);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-str);
+    border-radius: 4px;
+  }
 
   @keyframes pulse-rec {
-    0%,100% { box-shadow: 0 0 0 0 var(--accent-soft); }
-    50%     { box-shadow: 0 0 0 16px transparent; }
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 var(--accent-soft);
+    }
+    50% {
+      box-shadow: 0 0 0 16px transparent;
+    }
   }
-  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.35} }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 @layer components {
   .toggle {
-    width: 44px; height: 26px; border-radius: 13px; flex-shrink: 0;
-    background: var(--border-str); position: relative; transition: background .2s;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    flex-shrink: 0;
+    background: var(--border-str);
+    position: relative;
+    transition: background 0.2s;
   }
   .toggle::after {
-    content: ""; position: absolute; top: 3px; right: 3px;
-    width: 20px; height: 20px; border-radius: 50%; background: var(--fg);
-    transition: right .2s;
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--fg);
+    transition: right 0.2s;
   }
-  .toggle.on { background: var(--accent); }
-  .toggle.on::after { right: calc(100% - 23px); }
-  .mic-rec { background: var(--recording) !important; animation: pulse-rec 1.2s infinite; }
-  .mic-speak { background: var(--speaking) !important; color: #111 !important; }
+  .toggle.on {
+    background: var(--accent);
+  }
+  .toggle.on::after {
+    right: calc(100% - 23px);
+  }
+  .mic-rec {
+    background: var(--recording) !important;
+    animation: pulse-rec 1.2s infinite;
+  }
+  .mic-speak {
+    background: var(--speaking) !important;
+    color: #111 !important;
+  }
 
   /* sheet: ברירת מחדל שקוף (רק ידית). פתוח — רקע+מסגרת+צל מופיעים. */
-  .app-sheet { background: transparent; border-top: 1px solid transparent; box-shadow: none; }
+  .app-sheet {
+    background: transparent;
+    border-top: 1px solid transparent;
+    box-shadow: none;
+  }
   .app-sheet.sheet-open {
     background: var(--bg-elev);
     border-top-color: var(--border);
-    box-shadow: 0 -8px 24px rgba(0,0,0,.35);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
   }
-  .app-sheet .sheet-body { opacity: 0; transition: opacity .25s; pointer-events: none; }
-  .app-sheet.sheet-open .sheet-body { opacity: 1; pointer-events: auto; }
-  #sheet-grip:active { cursor: grabbing; }
+  .app-sheet .sheet-body {
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .app-sheet.sheet-open .sheet-body {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #sheet-grip:active {
+    cursor: grabbing;
+  }
 
   .mic-card {
-    border-start-start-radius: 28px; border-start-end-radius: 28px;
+    border-start-start-radius: 28px;
+    border-start-end-radius: 28px;
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-bottom: none;
     box-shadow: var(--card-shadow);
     /* padding-block-end מתאנמט עם המעבר ל/מ-מצב hidden (ר' RecordFooter).
        הקטנה (→record/typing) מיד; הגדלה (→hidden) עם delay (ר' .is-hidden). */
-    transition: background .3s, box-shadow .3s, border-color .3s,
-                padding-block-end .3s ease 0s;
+    transition:
+      background 0.3s,
+      box-shadow 0.3s,
+      border-color 0.3s,
+      padding-block-end 0.3s ease 0s;
   }
 
   /* מובייל: ה-mic שטוח — בלי כרטיס. ה-fade הוא #chat-fade של אזור הגלילה
@@ -349,7 +561,10 @@
      לא "מתרומם" לפני שמתכווץ. ההקטנה (→record) נשארת מיידית (מה-.mic-card הבסיסי). */
   .is-hidden.mic-plain .mic-card {
     padding-block-end: 2.25rem;
-    transition: background .3s, box-shadow .3s, border-color .3s,
-                padding-block-end .3s ease .3s;
+    transition:
+      background 0.3s,
+      box-shadow 0.3s,
+      border-color 0.3s,
+      padding-block-end 0.3s ease 0.3s;
   }
 }

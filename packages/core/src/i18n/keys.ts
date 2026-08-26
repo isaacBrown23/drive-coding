@@ -21,6 +21,12 @@ export const LOCALES: readonly Locale[] = ["he", "en"]
 
 export type MessageKey =
   // ─── connect ─── (slice 0)
+  // ─── home ─── (slice home-redesign)
+  | "home.welcome"
+  | "home.folders.title"
+  | "home.chats.title"
+  | "home.chats.empty"
+  | "home.model.label"
   | "connect.title"
   | "connect.subtitle"
   | "connect.cli.label"
@@ -203,6 +209,7 @@ export type MessageKey =
   | "settings.theme.rose"
   | "settings.theme.slate"
   | "settings.theme.daylight"
+  | "settings.theme.sand"
   // ─── active-agents ─── (slice active-agents-widget)
   | "connect.agents.title"
   | "connect.agents.empty"

@@ -1332,6 +1332,9 @@ export class AgentSession {
     // slice project-system-prompt: פרומפט-מערכת פר-פרויקט. הקורא (action connectAgent)
     // שולף אותו מ-Settings לפי cwd — ה-VM עצמו לא מחזיק Settings (שכבתיות, §9 Q1).
     systemPrompt?: string | null
+    // slice home-redesign: מודל שנבחר בצ'יפים בדף-הבית. ה-API וה-BE כבר תמכו
+    // בשדה (agents-api.ts:17, http-agents.ts:18) - רק attach לא העביר אותו.
+    modelOverride?: string | null
   }): Promise<void> => {
     if (this.status === "connecting" || this.status === "connected") {
       throw new Error(`cannot attach in status ${this.status}`)
@@ -1349,6 +1352,7 @@ export class AgentSession {
         cwd: input.cwd,
         cliKind: input.cliKind,
         systemPrompt: input.systemPrompt,
+        modelOverride: input.modelOverride,
       })
       this.agentId = agentId
       this.cwd = input.cwd

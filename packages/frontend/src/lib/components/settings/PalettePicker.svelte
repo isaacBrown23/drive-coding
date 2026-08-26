@@ -18,7 +18,7 @@ const t = $derived(getI18n().t)
 // אימוג'י פר-פלטה (מ-#palette-bar במוקאפ; החדשות בעקביות)
 const EMOJI: Record<Palette, string> = {
   ember: "🔥", forest: "🌲", plum: "🍇", teal: "🪸",
-  midnight: "🌙", rose: "🌹", slate: "🪨", daylight: "☀️",
+  midnight: "🌙", rose: "🌹", slate: "🪨", daylight: "☀️", sand: "🏜️",
 }
 
 const options = $derived(
